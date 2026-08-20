@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CLOSE EYES — Anomalie</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#eee;font-family:Arial,sans-serif}
+button{font:inherit}.screen{width:100%;height:100%;position:absolute;inset:0}.hidden{display:none!important}
+#menu{background:radial-gradient(circle at 50% 45%,#242424 0,#090909 42%,#020202 100%);display:flex;align-items:center;justify-content:center;text-align:center}
+.menuBox{width:min(92vw,520px);padding:32px;border:1px solid #444;background:#090909dd;box-shadow:0 0 40px #000}
+h1{font-size:clamp(42px,10vw,78px);letter-spacing:8px;margin:0 0 4px;text-shadow:0 0 15px #fff}
+.sub{color:#c22;letter-spacing:4px;margin-bottom:28px}
+.menuBtn{width:100%;margin:7px 0;padding:14px;border:1px solid #555;background:#151515;color:#eee;cursor:pointer}
+.menuBtn:hover{background:#272727}.small{font-size:12px;color:#888;margin-top:18px}
+#game{background:#000}.hud{position:absolute;z-index:5;inset:0;pointer-events:none}
+.top{display:flex;justify-content:space-between;padding:14px 18px;font-size:14px;text-shadow:0 2px 5px #000}
+#objective{position:absolute;left:18px;bottom:18px;max-width:280px;color:#ccc}
+#battery{color:#ddd}.danger{color:#f33!important}
+#scene{position:absolute;inset:0;background:#111;overflow:hidden}
+.room{position:absolute;inset:0;background:
+linear-gradient(90deg,rgba(0,0,0,.9),transparent 28%,transparent 72%,rgba(0,0,0,.92)),
+linear-gradient(0deg,#090909 0 18%,transparent 18% 75%,#070707 75%),
+repeating-linear-gradient(90deg,#161616 0 7%,#111 7% 14%);
+}
+.wallArt{position:absolute;opacity:.25;border:2px solid #333;padding:20px;color:#777;font-size:22px}
+.a1{left:8%;top:18%;transform:rotate(-5deg)}.a2{right:10%;top:25%;transform:rotate(4deg)}
+.door{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:22%;height:57%;background:linear-gradient(90deg,#080808,#282828,#080808);border:8px solid #0b0b0b;box-shadow:0 0 0 2px #333 inset}
+.door:after{content:"";position:absolute;right:8%;top:50%;width:8px;height:8px;background:#aaa;border-radius:50%}
+.floor{position:absolute;left:0;right:0;bottom:0;height:27%;background:linear-gradient(#0b0b0b,#171717);clip-path:polygon(0 20%,100% 0,100% 100%,0 100%)}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 53%,rgba(230,230,210,.48) 0 5%,rgba(170,170,150,.18) 16%,transparent 43%);mix-blend-mode:screen;pointer-events:none}
+.dark{position:absolute;inset:0;background:rgba(0,0,0,.45);pointer-events:none}
+#anomaly{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(30vw,240px);height:min(48vw,360px);display:none}
+.body{position:absolute;inset:10% 8% 0;background:linear-gradient(#2b2b27,#121212);border-radius:48% 48% 12% 12%;box-shadow:0 0 35px #000}
+.head{position:absolute;left:8%;right:8%;top:0;height:42%;background:#292925;border-radius:48% 48% 42% 42%;box-shadow:0 0 25px #000}
+.eye{position:absolute;top:38%;width:16px;height:16px;border-radius:50%;background:#050505;box-shadow:0 0 0 3px #eee,0 0 12px #fff}
+.el{left:28%}.er{right:28%}
+.muzzle{position:absolute;left:27%;right:27%;bottom:10%;height:25%;background:#161616;border-radius:50%}
+.mouth{position:absolute;left:18%;right:18%;bottom:10%;height:22%;border-top:2px solid #aaa}
+#closeBtn{position:absolute;z-index:10;right:20px;bottom:20px;width:180px;height:70px;background:#111;color:#fff;border:2px solid #a22;box-shadow:0 0 20px #300;display:none;font-size:20px;letter-spacing:2px;cursor:pointer}
+#closeBtn:active{transform:scale(.96)}
+#mobile{position:absolute;z-index:11;left:12px;bottom:12px;display:none;gap:8px;pointer-events:auto}
+.mbtn{width:58px;height:58px;border-radius:50%;background:#111c;color:#fff;border:1px solid #777}
+#look{position:absolute;z-index:11;right:12px;bottom:12px;display:none}
+#message{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#000d;pointer-events:none}
+.msgBox{padding:30px;max-width:520px}.msgBox h2{font-size:36px;margin:0 0 10px}.msgBox p{color:#bbb}
+#controls{font-size:14px;line-height:1.7;color:#aaa;text-align:left;margin:15px 0}
+@media(pointer:coarse){#mobile,#look{display:flex}#closeBtn{bottom:88px;right:14px;width:160px;height:62px}}
+</style>
+</head>
+<body>
+<section id="menu" class="screen">
+ <div class="menuBox">
+  <h1>CLOSE EYES</h1><div class="sub">SURVIVE THE ANOMALIES</div>
+  <button class="menuBtn" onclick="startGame()">NOWA GRA</button>
+  <button class="menuBtn" onclick="chooseLocation()">WYBÓR LOKACJI</button>
+  <button class="menuBtn" onclick="showControls()">STEROWANIE</button>
+  <button class="menuBtn" onclick="showAbout()">O GRZE</button>
+  <button class="menuBtn" onclick="alert('Tryb mobilny jest automatycznie wykrywany na telefonie. Na PC używaj klawiatury.')">PC / MOBILE</button>
+  <div class="small">Fan horror game • fikcyjne anomalie • wersja prototypowa</div>
+ </div>
+</section>
+
+<section id="game" class="screen hidden">
+ <div id="scene"><div class="room"></div><div class="wallArt a1">LET'S EAT</div><div class="wallArt a2">CELEBRATE!</div><div class="door"></div><div class="floor"></div><div class="flash"></div><div class="dark"></div>
+  <div id="anomaly"><div class="body"></div><div class="head"><i class="eye el"></i><i class="eye er"></i><div class="muzzle"></div><div class="mouth"></div></div></div>
+ </div>
+ <div class="hud"><div class="top"><span id="location">DOM WILLIAMA</span><span>NOC <b id="night">1</b> • <b id="time">00:00</b> • LATARKA <b id="battery">100%</b></span></div><div id="objective">CEL: znajdź wyjście. Nie patrz w oczy anomalii.</div></div>
+ <button id="closeBtn" onclick="closeEyes()">CLOSE EYES</button>
+ <div id="mobile"><button class="mbtn" onpointerdown="move('w')">▲</button><button class="mbtn" onpointerdown="move('a')">◀</button><button class="mbtn" onpointerdown="move('s')">▼</button><button class="mbtn" onpointerdown="move('d')">▶</button></div>
+ <div id="look"><button class="mbtn" onpointerdown="flashlight=!flashlight">🔦</button></div>
+</section>
+
+<div id="message" class="hidden"><div class="msgBox"><h2 id="msgTitle"></h2><p id="msgText"></p><button class="menuBtn" onclick="hideMessage()">WRÓĆ</button></div></div>
+
+<script>
+const locations=[
+ {name:"DOM WILLIAMA",desc:"Opuszczony dom. Coś porusza się na piętrze."},
+ {name:"FREDDY'S PIZZERIA",desc:"Stara pizzeria. Zasilanie działa tylko częściowo."},
+ {name:"ZAPLECZE PIZZERII",desc:"Korytarze, magazyn i pomieszczenia techniczne."},
+ {name:"ZEPSUTA PIZZERIA",desc:"Miejsce zamknięte od wielu lat."}
+];
+let loc=0, battery=100, x=0,y=0, flashlight=true, playing=false, anomaly=false, caught=false, elapsed=0, last=performance.now(), spawnTimer=0;
+const keys={};
+const scene=document.getElementById('scene'), closeBtn=document.getElementById('closeBtn'), an=document.getElementById('anomaly');
+
+function startGame(){loc=0; resetGame(); document.getElementById('menu').classList.add('hidden');document.getElementById('game').classList.remove('hidden');playing=true;last=performance.now();requestAnimationFrame(loop)}
+function resetGame(){battery=100;x=0;y=0;elapsed=0;anomaly=false;caught=false;an.style.display='none';closeBtn.style.display='none';document.getElementById('location').textContent=locations[loc].name;document.getElementById('objective').textContent="CEL: znajdź wyjście. Nie patrz w oczy anomalii."}
+function chooseLocation(){let s=locations.map((l,i)=>(i+1)+". "+l.name+" — "+l.desc).join("\\n\\n");let n=prompt(s+"\\n\\nWpisz numer 1–4:");if(n&&n>=1&&n<=4){loc=Number(n)-1;startGame()}}
+function showControls(){showMsg("STEROWANIE","PC: W/A/S/D — ruch • mysz — latarka • C lub przycisk CLOSE EYES — zamknięcie oczu • ESC — menu.\\n\\nTelefon: przyciski ruchu na ekranie oraz CLOSE EYES.")}
+function showAbout(){showMsg("O GRZE","Jesteś eksploratorem opuszczonych miejsc. Anomalie wyglądają jak stare animatroniki, a ich oczy mają czarną tęczówkę z małą białą kropką. Gdy pojawi się anomalia, natychmiast użyj CLOSE EYES.")}
+function showMsg(t,p){document.getElementById('msgTitle').textContent=t;document.getElementById('msgText').textContent=p;document.getElementById('message').classList.remove('hidden')}
+function hideMessage(){document.getElementById('message').classList.add('hidden')}
+
+document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='c')closeEyes();if(e.key==='Escape'){playing=false;document.getElementById('game').classList.add('hidden');document.getElementById('menu').classList.remove('hidden')}})
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false)
+document.addEventListener('mousemove',()=>{if(playing) flashlight=true})
+function move(k){keys[k]=true;setTimeout(()=>keys[k]=false,130)}
+function closeEyes(){
+ if(!anomaly)return;
+ anomaly=false;an.style.display='none';closeBtn.style.display='none';
+ document.getElementById('objective').textContent="Anomalia zniknęła. Idź dalej...";
+ setTimeout(()=>{if(playing)spawnAnomaly()},3000+Math.random()*6000)
+}
+function spawnAnomaly(){
+ if(!playing||anomaly)return;
+ anomaly=true;an.style.display='block';closeBtn.style.display='block';
+ document.getElementById('objective').innerHTML='<span class="danger">ANOMALIA! ZAMKNIJ OCZY NATYCHMIAST!</span>';
+ setTimeout(()=>{if(anomaly){caught=true;gameOver()}},4500)
+}
+function gameOver(){playing=false;an.style.display='none';closeBtn.style.display='none';showMsg("ZŁAPAŁA CIĘ ANOMALIA","Za długo patrzyłeś w jej oczy. Spróbuj jeszcze raz i pamiętaj o CLOSE EYES.")}
+function win(){playing=false;showMsg("UCIEKŁEŚ!","Znalazłeś wyjście. Możesz wybrać kolejną lokację i spróbować przetrwać dłużej.")}
+function loop(now){
+ if(!playing)return;
+ const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;spawnTimer+=dt;
+ if(spawnTimer>7+Math.random()*9){spawnTimer=0;spawnAnomaly()}
+ let dx=(keys.w?1:0)-(keys.s?1:0),dy=(keys.d?1:0)-(keys.a?1:0);
+ if(dx||dy){battery=Math.max(0,battery-dt*1.8);x+=dx*dt*90;y+=dy*dt*90}
+ if(battery<=0)flashlight=false;
+ scene.querySelector('.flash').style.opacity=flashlight?1:.18;
+ document.getElementById('battery').textContent=Math.floor(battery)+"%";
+ document.getElementById('time').textContent=new Date(elapsed*1000).toISOString().substring(14,19);
+ if(elapsed>40&&!anomaly)win();
+ requestAnimationFrame(loop)
+}
+</script>
+</body>
+</html>
